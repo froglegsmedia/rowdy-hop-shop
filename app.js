@@ -77,9 +77,18 @@ function sanitizeHtml(html) {
   return template.innerHTML;
 }
 
-function card(product) {
+function card(product, showAddToCart = false) {
   const image = product.images[0]?.src || "";
   const from = product.variants.length > 1 && new Set(product.variants.map((variant) => variant.price)).size > 1;
+  const available = product.variants.filter((variant) => variant.available !== false);
+  let addButton = "";
+  if (showAddToCart) {
+    if (available.length === 1) {
+      addButton = `<button type="button" class="button card-add" data-card-add="${available[0].id}">Add to cart</button>`;
+    } else {
+      addButton = `<a class="button card-add" href="/products/${product.handle}">Add to cart</a>`;
+    }
+  }
   return `
     <article class="card">
       <a href="/products/${product.handle}">
@@ -87,6 +96,7 @@ function card(product) {
         <h3>${product.title}</h3>
         <div class="price">${from ? "From " : ""}${money(minPrice(product))}</div>
       </a>
+      ${addButton}
     </article>
   `;
 }
@@ -108,15 +118,15 @@ function renderHome() {
     </section>
     <section class="section">
       <h3>Best Sellers</h3>
-      <div class="grid">${best.map(card).join("")}</div>
+      <div class="grid">${best.map((product) => card(product, true)).join("")}</div>
     </section>
     <section class="section">
       <h3>Country Style</h3>
-      <div class="grid">${country.map(card).join("")}</div>
+      <div class="grid">${country.map((product) => card(product, true)).join("")}</div>
     </section>
     <section class="section">
       <h3>ROWDYLAND™</h3>
-      <div class="grid">${rowdyland.map(card).join("")}</div>
+      <div class="grid">${rowdyland.map((product) => card(product, true)).join("")}</div>
     </section>
     <section class="section banner-block">
       <h2>Follow the ride on TikTok</h2>
@@ -291,7 +301,6 @@ async function renderCart() {
         <p><span>US shipping</span><strong>${quote.shipping == null ? "Unavailable" : money(quote.shipping)}</strong></p>
         <p><span>Tax</span><strong>${quote.tax == null ? "Not confirmed" : money(quote.tax)}</strong></p>
         <p><span>Total</span><strong>${money(quote.total)}</strong></p>
-        <p class="note">${quote.shippingNote || ""} ${quote.taxNote || ""} This preview does not charge payment.</p>
         <p><a class="button" href="/checkout">Checkout</a></p>
       </div>
     </section>
@@ -325,8 +334,6 @@ async function renderCheckout() {
   main.innerHTML = `
     <section class="section">
       <h1 class="page-title">Checkout</h1>
-      <div class="notice">${mode.message}</div>
-      <p class="note">United States shipping is quoted from the Shopify rate tables. Sales tax is $0.00, matching the Shopify store. This preview does not charge a card.</p>
       ${Array.isArray(mode.blockers) && mode.blockers.length ? `<ul class="note">${mode.blockers.map((item) => `<li>${item}</li>`).join("")}</ul>` : ""}
       ${Array.isArray(mode.fulfillmentBlockers) && mode.fulfillmentBlockers.length ? `<ul class="note">${mode.fulfillmentBlockers.map((item) => `<li>${item}</li>`).join("")}</ul>` : ""}
       <div class="summary" style="margin-left:0">
@@ -558,6 +565,18 @@ menuBtn.addEventListener("click", () => {
   const open = mobileNav.classList.toggle("open");
   mobileNav.hidden = !open;
   menuBtn.setAttribute("aria-expanded", String(open));
+});
+
+document.body.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-card-add]");
+  if (!button) return;
+  event.preventDefault();
+  const cart = readCart();
+  const existing = cart.find((item) => item.variantId === button.dataset.cardAdd);
+  if (existing) existing.quantity += 1;
+  else cart.push({ variantId: button.dataset.cardAdd, quantity: 1 });
+  writeCart(cart);
+  button.textContent = "Added to cart";
 });
 
 document.body.addEventListener("click", navigate);

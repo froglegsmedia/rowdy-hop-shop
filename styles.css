@@ -341,3 +341,10 @@ button, input, select { font: inherit; }
   .cart-table tr { padding: 12px 0; border-bottom: 1px solid var(--border); }
   .cart-table td { border: 0; padding: 6px 0; }
 }
+
+.card .card-add {
+  align-self: flex-start;
+  margin-top: 4px;
+  text-align: center;
+  text-decoration: none;
+}
