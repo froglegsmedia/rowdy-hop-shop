@@ -111,7 +111,7 @@ function renderHome() {
         <source src="/assets/brand/hero.mp4" type="video/mp4">
       </video>
     </section>
-    <section class="section banner-block">
+    <section class="section banner-block rowdyland-banner">
       <img src="/assets/brand/rowdyland-logo.png" alt="Rowdyland">
       <h2>Rowdyland™ Collection Now Live</h2>
       <a class="button" href="/collections/rowdyland">Shop the Rowdyland Collection</a>

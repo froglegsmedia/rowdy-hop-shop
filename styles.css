@@ -348,3 +348,8 @@ button, input, select { font: inherit; }
   text-align: center;
   text-decoration: none;
 }
+
+/* Space above the Rowdyland logo matches the space from its button down to Best Sellers. */
+.banner-block.rowdyland-banner {
+  padding-top: 96px;
+}
